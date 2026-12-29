@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Agent Wake Relay · Offline checklist</title>
+<style>
+:root{color-scheme:light;--ink:#162f39;--sub:#4e6270;--border:#d0dee4;background:#f2f6f7;font-family:system-ui,sans-serif}*{box-sizing:border-box}main{max-width:640px;margin:0 auto;padding:24px 18px 50px}h1{font-size:32px;line-height:1.05;letter-spacing:-1px;margin:13px 0}h2{font-size:21px;margin:0 0 10px}p{line-height:1.55;color:var(--sub)}section{background:white;border:1px solid var(--border);border-radius:14px;padding:20px;margin-top:16px}label{display:block;font-size:15px;font-weight:600;margin:17px 0 6px}input,select{font:inherit;width:100%;min-height:48px;padding:10px;border:1px solid #9eb4be;border-radius:9px}button{display:block;width:100%;min-height:50px;background:#17685d;color:white;font-size:17px;font-weight:700;border:0;border-radius:10px;margin-top:18px}pre{white-space:pre-wrap;word-break:break-word;background:#edf4f5;padding:13px;border-radius:9px;font:14px/1.5 ui-monospace,monospace}.badge{color:#17685d;font-weight:700;font-size:12px;letter-spacing:1px}footer{font-size:13px;color:#50636b;margin-top:18px}
+</style>
+</head>
+<body><main>
+<span class="badge">PRIVATE DRAFT · OFFLINE ONLY</span>
+<h1>Set up your agent handoff</h1>
+<p>Generate a simple review checklist. This page cannot create tasks, authenticate, send events, contact agents or approve changes.</p>
+<section><h2>1. Choose your synthetic configuration</h2>
+<label for="repository">Repository (owner/name)</label><input id="repository" value="example-owner/example-repo" maxlength="140" autocomplete="off" spellcheck="false">
+<label for="lane">Author lane</label><input id="lane" value="builder" maxlength="50" autocomplete="off">
+<label for="fallback">Fallback check</label><select id="fallback"><option>Hourly, only if useful work remains</option><option>Every two hours, for scarce review quota</option><option>Manual verification</option></select>
+<p>Never enter access tokens, private content, secrets, patient information or full transcripts here. No information is submitted.</p>
+<button type="button" id="generate">Generate checklist</button>
+</section>
+<section><h2>2. Review checklist</h2><pre id="out" aria-live="polite">Choose values above. This is a draft, not an active configuration.</pre></section>
+<footer>Uses local HTML only. No connections or storage. Production adapters require independent review and explicit owner approval.</footer>
+</main>
+<script>
+document.getElementById("generate").addEventListener("click", () => {
+ const repo=document.getElementById("repository").value.trim(), lane=document.getElementById("lane").value.trim();
+ const out=document.getElementById("out");
+ if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)||! /^[A-Za-z0-9_.-]{1,50}$/.test(lane)){out.textContent="Enter a repository in owner/name format and a simple lane label.";return;}
+ const fallback=document.getElementById("fallback").value;
+ out.textContent=[
+ "Repository: "+repo,
+ "Author lane: "+lane,
+ "Fallback: "+fallback,
+ "",
+ "□ Choose an existing independent reviewer and author session.",
+ "□ Limit provider access to this one repository.",
+ "□ Configure webhook event and securely validate the signature.",
+ "□ Require exact current PR head and genuine role-specific handoff.",
+ "□ Test stale and duplicate events; reject unknown roles, holds and active lanes.",
+ "□ Verify actual admitted turn and reconcile failures; avoid blind retry.",
+ "□ Keep all merges, release and deployment approvals with the owner.",
+ "□ Request independent review before enabling any live adapter."
+ ].join("\n");
+});
+</script>
+</body></html>
